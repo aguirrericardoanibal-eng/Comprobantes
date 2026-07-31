@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Finanzas Oeste S.A. - Comprobante de Pago Parcial</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#ececec;
+padding:25px;
+}
+
+.container{
+
+max-width:1100px;
+margin:auto;
+
+background:white;
+
+padding:30px;
+
+border-radius:10px;
+
+box-shadow:0 0 20px rgba(0,0,0,.25);
+
+}
+
+h1{
+
+text-align:center;
+
+color:#0b3768;
+
+margin-bottom:8px;
+
+}
+
+h3{
+
+color:#0b3768;
+
+margin-top:25px;
+
+margin-bottom:10px;
+
+border-bottom:2px solid #0b3768;
+
+padding-bottom:5px;
+
+}
+
+.row{
+
+display:flex;
+
+gap:15px;
+
+margin-bottom:15px;
+
+}
+
+.col{
+
+flex:1;
+
+}
+
+label{
+
+display:block;
+
+font-size:13px;
+
+font-weight:bold;
+
+margin-bottom:5px;
+
+color:#333;
+
+}
+
+input,
+textarea,
+select{
+
+width:100%;
+
+padding:10px;
+
+border:1px solid #bfbfbf;
+
+border-radius:5px;
+
+font-size:14px;
+
+}
+
+textarea{
+
+resize:vertical;
+
+min-height:140px;
+
+}
+
+button{
+
+background:#0b3768;
+
+color:white;
+
+padding:14px;
+
+border:none;
+
+border-radius:5px;
+
+cursor:pointer;
+
+font-size:16px;
+
+margin-top:15px;
+
+}
+
+button:hover{
+
+background:#174f91;
+
+}
+
+#preview{
+
+display:none;
+
+margin-top:40px;
+
+padding:40px;
+
+background:white;
+
+border:1px solid #999;
+
+position:relative;
+
+}
+
+.watermark{
+
+position:absolute;
+
+top:180px;
+
+left:80px;
+
+right:80px;
+
+text-align:center;
+
+opacity:.06;
+
+z-index:0;
+
+}
+
+.watermark img{
+
+width:500px;
+
+}
+
+.document{
+
+position:relative;
+
+z-index:2;
+
+}
+
+.header{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-bottom:20px;
+
+border-bottom:2px solid #0b3768;
+
+padding-bottom:10px;
+
+}
+
+.header img{
+
+height:90px;
+
+}
+
+.title{
+
+text-align:right;
+
+}
+
+.title h2{
+
+color:#0b3768;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:15px;
+
+}
+
+table td{
+
+border:1px solid #888;
+
+padding:8px;
+
+font-size:14px;
+
+vertical-align:top;
+
+}
+
+.section{
+
+margin-top:15px;
+
+}
+
+.signatures{
+
+display:flex;
+
+justify-content:space-between;
+
+margin-top:80px;
+
+}
+
+.sign{
+
+width:280px;
+
+text-align:center;
+
+}
+
+.line{
+
+border-top:1px solid black;
+
+margin-top:50px;
+
+padding-top:8px;
+
+}
+
+.note{
+
+font-size:12px;
+
+text-align:justify;
+
+line-height:1.6;
+
+margin-top:20px;
+
+}
+
+@media print{
+
+body{
+
+background:white;
+
+}
+
+.container{
+
+box-shadow:none;
+
+}
+
+button{
+
+display:none;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>FINANZAS OESTE S.A.</h1>
+
+<p style="text-align:center;color:#666;margin-bottom:20px;">
+Sistema de generación de comprobantes de pago parcial
+</p>
+
+<h3>Datos de la Empresa</h3>
+
+<div class="row">
+
+<div class="col">
+
+<label>Prestamista</label>
+
+<input
+type="text"
+id="empresa"
+value="FINANZAS OESTE S.A."
+readonly>
+
+</div>
+
+<div class="col">
+
+<label>Representante</label>
+
+<input
+type="text"
+id="representante"
+value="Dr. Marcelo Gómez"
+readonly>
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col">
+
+<label>Domicilio</label>
+
+<input
+type="text"
+id="domicilioEmpresa"
+value="Av. Libertador 1540 - Córdoba"
+readonly>
+
+</div>
+
+<div class="col">
+
+<label>CUIT</label>
+
+<input
+type="text"
+id="cuitEmpresa"
+value="30-71234567-8"
+readonly>
+
+</div>
+
+</div>
+
+<h3>Logo de la empresa</h3>
+
+<label>Seleccione el logo</label>
+
+<input
+type="file"
+id="logoInput"
+accept="image/*">
+
+<h3>Datos del Deudor</h3>
+
+<div class="row">
+
+<div class="col">
+
+<label>Apellido y Nombre</label>
+
+<input
+type="text"
+id="deudor">
+
+</div>
+
+<div class="col">
+
+<label>DNI / CUIT</label>
+
+<input
+type="text"
+id="dni">
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="col">
+
+<label>Domicilio</label>
+
+<input
+type="text"
+id="domicilio">
+
+</div>
+
+<div class="col">
+
+<label>Teléfono</label>
+
+<input
+type="text"
+id="telefono">
+
+</div>
+
+</div>
+
+<h3>Datos del préstamo</h3>
+
+<div class="row">
+
+<div class="col">
+
+<label>Número de préstamo</label>
+
+<input
+type="text"
+id="prestamo">
+
+</div>
+
+<div class="col">
+
+<label>Fecha de otorgamiento</label>
+
+<input
+type="date"
+id="fechaPrestamo">
+
+</div>
+
+</div>
+<div class="row">
+
+    <div class="col">
+
+        <label>Fecha de emisión del comprobante</label>
+
+        <input
+            type="date"
+            id="fechaEmision">
+
+    </div>
+
+    <div class="col">
+
+        <label>Número de comprobante</label>
+
+        <input
+            type="text"
+            id="numeroComprobante"
+            readonly>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col">
+
+        <label>Total de la deuda ($)</label>
+
+        <input
+            type="number"
+            id="totalDeuda">
+
+    </div>
+
+    <div class="col">
+
+        <label>Pago parcial ($)</label>
+
+        <input
+            type="number"
+            id="pagoParcial">
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col">
+
+        <label>Próximo vencimiento</label>
+
+        <input
+            type="date"
+            id="proximoVencimiento">
+
+    </div>
+
+    <div class="col">
+
+        <label>Descripción del inmueble hipotecado</label>
+
+        <textarea
+            id="descripcionHipoteca">Inmueble dado en garantía hipotecaria (casa, departamento o terreno), conforme al contrato de préstamo celebrado entre las partes.</textarea>
+
+    </div>
+
+</div>
+
+<h3>Nota legal</h3>
+
+<textarea id="notaLegal">
+
+El presente comprobante acredita exclusivamente el pago parcial efectuado respecto del préstamo otorgado por FINANZAS OESTE S.A. y no implica la cancelación total de la obligación asumida por el prestatario.
+
+El saldo indicado continuará siendo exigible hasta su íntegra cancelación.
+
+En caso de incumplimiento del pago en la fecha indicada o de cualquier otra obligación asumida, FINANZAS OESTE S.A. podrá iniciar las acciones judiciales correspondientes para reclamar el saldo adeudado y ejecutar la garantía hipotecaria constituida sobre el inmueble dado en garantía.
+
+El deudor podrá quedar sujeto a medidas cautelares, embargo, ejecución hipotecaria y eventual remate judicial del bien afectado como garantía, conforme a las disposiciones del Código Civil y Comercial de la Nación, las normas procesales de la jurisdicción competente y demás legislación vigente aplicable.
+
+Asimismo serán exigibles los intereses, costas judiciales, honorarios profesionales y demás accesorios legales que correspondan.
+
+</textarea>
+
+<br><br>
+
+<button
+type="button"
+onclick="generarComprobante()">
+
+Generar comprobante
+
+</button>
+
+<button
+type="button"
+onclick="descargarPDF()">
+
+Descargar comprobante PDF
+
+</button>
+
+<div id="preview">
+
+<div class="watermark">
+
+<img id="logoWatermark">
+
+</div>
+
+<div class="document">
+
+<div class="header">
+
+<div>
+
+<img id="logoDocumento">
+
+</div>
+
+<div class="title">
+
+<h2>FINANZAS OESTE S.A.</h2>
+
+<p>Comprobante de Pago Parcial</p>
+
+<p><strong>N° </strong><span id="vNumero"></span></p>
+
+<p><strong>Fecha de emisión:</strong> <span id="vFecha"></span></p>
+
+</div>
+
+</div>
+
+<table>
+
+<tr>
+
+<td width="35%"><strong>Prestamista</strong></td>
+
+<td>FINANZAS OESTE S.A.</td>
+
+</tr>
+
+<tr>
+
+<td><strong>Representante</strong></td>
+
+<td>Dr. Marcelo Gómez</td>
+
+</tr>
+
+<tr>
+
+<td><strong>Prestatario / Deudor</strong></td>
+
+<td id="vDeudor"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>DNI / CUIT</strong></td>
+
+<td id="vDni"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>Domicilio</strong></td>
+
+<td id="vDomicilio"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>Teléfono</strong></td>
+
+<td id="vTelefono"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>Número de préstamo</strong></td>
+
+<td id="vPrestamo"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>Fecha de otorgamiento</strong></td>
+
+<td id="vFechaPrestamo"></td>
+
+</tr>
+
+<tr>
+
+<td><strong>Garantía Real</strong></td>
+
+<td>HIPOTECARIA</td>
+
+</tr>
+
+<tr>
+
+<td><strong>Bien hipotecado</strong></td>
+
+<td id="vHipoteca"></td>
+
+</tr>
+
+</table>
+
+<h3>Estado de la deuda</h3>
+
+<table>
+
+<tr>
+
+<td>Total de la deuda</td>
+
+<td id="vTotal"></td>
+
+</tr>
+
+<tr>
+
+<td>Pago parcial realizado</td>
+
+<td id="vPago"></td>
+
+</tr>
+
+<tr>
+
+<td>Saldo restante</td>
+
+<td id="vSaldo"></td>
+
+</tr>
+
+<tr>
+
+<td>Próximo vencimiento</td>
+
+<td id="vVencimiento"></td>
+
+</tr>
+
+</table>
+
+<h3>Nota legal</h3>
+
+<p class="note" id="vNota"></p>
+
+<div class="signatures">
+
+<div class="sign">
+
+<div class="line">
+
+Firma del Deudor
+
+</div>
+
+</div>
+
+<div class="sign">
+
+<div class="line">
+
+Firma y sello<br>
+
+FINANZAS OESTE S.A.
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+<script>
+
+let logoBase64 = "";
+
+const logoInput = document.getElementById("logoInput");
+
+logoInput.addEventListener("change", function () {
+
+    if (!this.files.length) return;
+
+    const lector = new FileReader();
+
+    lector.onload = function (e) {
+
+        logoBase64 = e.target.result;
+
+    };
+
+    lector.readAsDataURL(this.files[0]);
+
+});
+
+function generarNumeroComprobante(){
+
+    const numero = Math.floor(Math.random() * 90000000) + 10000000;
+
+    return "FO-" + numero;
+
+}
+
+function formatoPesos(valor){
+
+    valor = Number(valor);
+
+    if(isNaN(valor))
+        valor = 0;
+
+    return "$ " + valor.toLocaleString("es-AR",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+
+}
+
+function generarComprobante(){
+
+    if(document.getElementById("numeroComprobante").value==""){
+
+        document.getElementById("numeroComprobante").value =
+        generarNumeroComprobante();
+
+    }
+
+    let total = parseFloat(document.getElementById("totalDeuda").value);
+
+    if(isNaN(total))
+        total = 0;
+
+    let pago = parseFloat(document.getElementById("pagoParcial").value);
+
+    if(isNaN(pago))
+        pago = 0;
+
+    let saldo = total - pago;
+
+    if(saldo < 0)
+        saldo = 0;
+
+    document.getElementById("vNumero").innerHTML =
+    document.getElementById("numeroComprobante").value;
+
+    document.getElementById("vFecha").innerHTML =
+    document.getElementById("fechaEmision").value;
+
+    document.getElementById("vDeudor").innerHTML =
+    document.getElementById("deudor").value;
+
+    document.getElementById("vDni").innerHTML =
+    document.getElementById("dni").value;
+
+    document.getElementById("vDomicilio").innerHTML =
+    document.getElementById("domicilio").value;
+
+    document.getElementById("vTelefono").innerHTML =
+    document.getElementById("telefono").value;
+
+    document.getElementById("vPrestamo").innerHTML =
+    document.getElementById("prestamo").value;
+
+    document.getElementById("vFechaPrestamo").innerHTML =
+    document.getElementById("fechaPrestamo").value;
+
+    document.getElementById("vHipoteca").innerHTML =
+    document.getElementById("descripcionHipoteca").value;
+
+    document.getElementById("vTotal").innerHTML =
+    formatoPesos(total);
+
+    document.getElementById("vPago").innerHTML =
+    formatoPesos(pago);
+
+    document.getElementById("vSaldo").innerHTML =
+    formatoPesos(saldo);
+
+    document.getElementById("vVencimiento").innerHTML =
+    document.getElementById("proximoVencimiento").value;
+
+    document.getElementById("vNota").innerText =
+    document.getElementById("notaLegal").value;
+
+    if(logoBase64!=""){
+
+        document.getElementById("logoDocumento").src = logoBase64;
+
+        document.getElementById("logoWatermark").src = logoBase64;
+
+    }
+
+    document.getElementById("preview").style.display="block";
+
+}
+  async function descargarPDF(){
+
+    generarComprobante();
+
+    const comprobante = document.getElementById("preview");
+
+    const canvas = await html2canvas(comprobante,{
+        scale:2,
+        useCORS:true,
+        backgroundColor:"#FFFFFF"
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF(
+        "p",
+        "mm",
+        "a4"
+    );
+
+    const anchoPagina = 210;
+
+    const altoPagina = 297;
+
+    const margen = 10;
+
+    const anchoImagen = anchoPagina - (margen*2);
+
+    const altoImagen = canvas.height * anchoImagen / canvas.width;
+
+    let altura = altoImagen;
+
+    let posicionY = margen;
+
+    if(altura <= (altoPagina-(margen*2))){
+
+        pdf.addImage(
+            imgData,
+            "PNG",
+            margen,
+            posicionY,
+            anchoImagen,
+            altura
+        );
+
+    }else{
+
+        let restante = altura;
+
+        let posicionCanvas = 0;
+
+        while(restante > 0){
+
+            pdf.addImage(
+                imgData,
+                "PNG",
+                margen,
+                margen-posicionCanvas,
+                anchoImagen,
+                altura
+            );
+
+            restante -= (altoPagina-(margen*2));
+
+            posicionCanvas += (altoPagina-(margen*2));
+
+            if(restante > 0){
+
+                pdf.addPage();
+
+            }
+
+        }
+
+    }
+
+    let numero = document.getElementById("numeroComprobante").value;
+
+    if(numero=="")
+        numero="SIN_NUMERO";
+
+    pdf.save("Comprobante_"+numero+".pdf");
+
+}
+
+window.onload=function(){
+
+    document.getElementById("numeroComprobante").value=
+        generarNumeroComprobante();
+
+};
+
+</script>
+
+</body>
+
+</html>
